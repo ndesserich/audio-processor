@@ -1,4 +1,3 @@
-/include/ "system-conf.dtsi"
 
 / {
     reserved-memory {
@@ -24,7 +23,7 @@
 };
 
 /* Bind TI TLV320AIC3104 codec on PL axi_iic_aic */
-&axi_iic_aic {
+&audio_axi_iic_aic {
     status = "okay";
 
     tlv320aic3104: audio-codec@18 {

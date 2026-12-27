@@ -1643,7 +1643,7 @@
 		xlnx,card-detect = <1>;
 		xlnx,has-wp = <0>;
 		xlnx,has-cd = <1>;
-		xlnx,slot-type = <0>;
+		xlnx,slot-type = <2>;
 		xlnx,clk-50-sdr-otap-dly = <0x5>;
 		xlnx,clk-50-ddr-itap-dly = <0x0>;
 		xlnx,has-power = <0>;

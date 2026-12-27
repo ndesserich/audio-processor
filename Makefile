@@ -18,6 +18,8 @@ ROOT_DIR         := $(abspath $(CURDIR))
 HW_DIR           := $(ROOT_DIR)/hw
 HW_SCRIPTS       := $(HW_DIR)/scripts
 SDT_OUT_DIR      := $(HW_DIR)/sdt
+BOARD_REPO_DIR   := $(HW_DIR)/board_files
+DIGILENT_IP_DIR  := $(HW_DIR)/vivado-library
 WIN_SCRATCH      := C:/Temp/$(PROJ_NAME)_ws
 WSL_SCRATCH      := /mnt/c/Temp/$(PROJ_NAME)_ws
 
@@ -51,8 +53,8 @@ sdt: $(SDT_STAMP)
 
 $(SDT_STAMP): $(HW_SCRIPTS)/build_project.tcl $(HW_SCRIPTS)/build_bd.tcl
 	@echo "Running Vivado synthesis/bitstream and Vitis sdtgen on Windows..."
-	@mkdir -p $(WSL_SCRATCH)
-	@cmd.exe /c "call $(VIVADO_SETTINGS) && call $(VITIS_SETTINGS) && vivado.bat -mode batch -source $(HW_SCRIPTS)/build_project.tcl -tclargs $(PROJ_NAME) $(WIN_SCRATCH) $(SDT_OUT_DIR)"
+	@mkdir -p $(WSL_SCRATCH) $(SDT_OUT_DIR)
+	@cmd.exe /c "cd /d C:\Temp && call $(VIVADO_SETTINGS) && call $(VITIS_SETTINGS) && vivado.bat -mode batch -source $$(wslpath -w $(HW_SCRIPTS)/build_project.tcl) -tclargs $$(wslpath -w $(SDT_OUT_DIR)) $$(wslpath -w $(BOARD_REPO_DIR)) $$(wslpath -w $(DIGILENT_IP_DIR))"
 	@touch $@
 
 # ==============================================================================
@@ -96,8 +98,9 @@ dtb: $(EDF_CFG_STAMP)
 	@$(DOCKER_RUN) /bin/bash -c "source edf-init-build-env $(BUILD_DIR) && bitbake -c cleansstate virtual/dtb && bitbake virtual/dtb"
 
 image: $(EDF_CFG_STAMP)
-	@echo "Building bootable EDF disk image ($(IMAGE_TARGET))..."
-	@$(DOCKER_RUN) /bin/bash -c "source edf-init-build-env $(BUILD_DIR) && bitbake $(IMAGE_TARGET)"
+	@echo "Building boot firmware (BOOT.BIN) and EDF disk image ($(IMAGE_TARGET))..."
+	@$(DOCKER_RUN) /bin/bash -c "source edf-init-build-env $(BUILD_DIR) && bitbake xilinx-bootbin $(IMAGE_TARGET)"
+	@echo "Boot image ready at: $(DEPLOY_DIR)/BOOT.BIN"
 	@echo "SD card image ready at: $(WIC_OUT)"
 
 shell-edf:
